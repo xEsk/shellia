@@ -138,6 +138,14 @@ func (turn *cardsTurn) plan(options ViewOptions, summary string, plans []core.Co
 	}
 }
 
+func (turn *cardsTurn) status(message string) {
+	if !turn.canWrite() {
+		return
+	}
+	turn.ensurePaddingRow()
+	turn.writeRow("  " + style(turn.ansi, colorDim, message))
+}
+
 func (turn *cardsTurn) beginStep(options ViewOptions, index int, total int, plan core.CommandPlan) *stepBox {
 	if !turn.canWrite() {
 		return nil

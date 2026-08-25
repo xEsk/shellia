@@ -120,6 +120,14 @@ func (turn *guideTurn) plan(options ViewOptions, summary string, plans []core.Co
 	}
 }
 
+func (turn *guideTurn) status(message string) {
+	if turn == nil || turn.closed {
+		return
+	}
+	turn.ensurePaddingRow()
+	turn.write(style(turn.ansi, colorDim, message))
+}
+
 func (turn *guideTurn) beginStep(options ViewOptions, index int, total int, plan core.CommandPlan) *stepBox {
 	if turn == nil || turn.closed {
 		return nil

@@ -54,6 +54,13 @@ func (turn *plainTurn) plan(options ViewOptions, summary string, plans []core.Co
 	printPlanTo(turn.target, turn.ansi, options, summary, plans, discovery)
 }
 
+func (turn *plainTurn) status(message string) {
+	if turn == nil || turn.closed {
+		return
+	}
+	printInfoTo(turn.target, turn.ansi, message)
+}
+
 func (turn *plainTurn) beginStep(options ViewOptions, index int, total int, plan core.CommandPlan) *stepBox {
 	if turn == nil || turn.closed {
 		return nil

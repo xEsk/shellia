@@ -93,6 +93,7 @@ func (box *stepBox) OutputLabel() {
 
 // OutputLine prints a line of system output with leading padding and a subdued colour.
 func (box *stepBox) OutputLine(text string) {
+	text = strings.ReplaceAll(text, "\t", "    ")
 	box.surface.writeRow("  " + style(box.ui, colorDim, text))
 }
 

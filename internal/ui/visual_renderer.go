@@ -46,6 +46,7 @@ type thinkingPrefixProvider interface {
 
 type turnImpl interface {
 	plan(ViewOptions, string, []core.CommandPlan, bool)
+	status(string)
 	beginStep(ViewOptions, int, int, core.CommandPlan) *stepBox
 	final(string)
 	suspend()
@@ -115,6 +116,14 @@ func (turn *Turn) Plan(summary string, plans []core.CommandPlan, discovery bool)
 		return
 	}
 	turn.impl.plan(turn.options, summary, plans, discovery)
+}
+
+// Status presents an informational message within the active Shellia turn.
+func (turn *Turn) Status(message string) {
+	if turn == nil || turn.impl == nil {
+		return
+	}
+	turn.impl.status(message)
 }
 
 // BeginStep opens one command execution surface.

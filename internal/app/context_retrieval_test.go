@@ -6,7 +6,9 @@ import (
 	"strings"
 	"testing"
 
+	configpkg "github.com/xEsk/shellia/internal/config"
 	executorpkg "github.com/xEsk/shellia/internal/executor"
+	uipkg "github.com/xEsk/shellia/internal/ui"
 )
 
 // TestWorkflowRetrieveContextLoadsMultipleCompleteResults checks selected results
@@ -199,6 +201,30 @@ func TestRunTurnRetrievesContextBeforeExecutorPaths(t *testing.T) {
 	}
 	if strings.Contains(output, "MODEL_RETRIEVAL_PLAN_PRESENTATION") {
 		t.Fatalf("retrieval decision reached plan presentation: %q", output)
+	}
+}
+
+// TestRunTurnRendersRetrievalStatusInsideCardsTurn keeps session-memory status
+// messages within the active Shellia card instead of writing a detached line.
+func TestRunTurnRendersRetrievalStatusInsideCardsTurn(t *testing.T) {
+	fake := newLoopLLMClient(t,
+		loopLLMResponse{content: `{"action":"retrieve_context","operation":"answer","success_criteria":"Reuse the selected result","summary":"Load the result.","context_refs":["result-1"],"commands":[]}`},
+		loopLLMResponse{content: `{"action":"complete","operation":"answer","success_criteria":"Reuse the selected result","summary":"Loaded result used.","context_refs":[],"commands":[]}`},
+	)
+	cfg := loopTestConfig(fake.URL())
+	ctxInfo := loopTestContext(t)
+	request := loopTurnRequest(cfg, &ctxInfo, "reuse the selected result")
+	request.History = []historyEntry{{ID: "result-1", Result: "earlier result", CharacterCount: 14}}
+
+	output := captureMainLoopIO(t, "", fake.HTTPClient(), func(deps runtimeDeps) {
+		deps.Renderer = uipkg.NewRenderer(deps.Stdout, uipkg.Presentation{Style: configpkg.VisualStyleCards})
+		if _, err := runTurn(t.Context(), deps, false, request); err != nil {
+			t.Fatalf("runTurn() error = %v", err)
+		}
+	})
+
+	if !strings.Contains(output, "│   Retrieving 1 session result(s)…") {
+		t.Fatalf("retrieval status was rendered outside the Shellia card:\n%s", output)
 	}
 }
 

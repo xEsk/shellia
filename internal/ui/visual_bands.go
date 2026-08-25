@@ -136,6 +136,14 @@ func (turn *bandsTurn) plan(options ViewOptions, summary string, plans []core.Co
 	turn.row("")
 }
 
+func (turn *bandsTurn) status(message string) {
+	if turn == nil || turn.closed {
+		return
+	}
+	turn.ensurePaddingRow()
+	turn.row(style(turn.ansi, colorDim, message))
+}
+
 func (turn *bandsTurn) beginStep(options ViewOptions, index int, total int, plan core.CommandPlan) *stepBox {
 	if turn == nil || turn.closed {
 		return nil

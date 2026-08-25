@@ -300,6 +300,26 @@ func TestCardsRendererWrapsStreamedOutputWithinTerminalWidth(t *testing.T) {
 	}
 }
 
+// TestCardsRendererExpandsTabsInStreamedOutput keeps terminal tab stops from
+// pushing the nested and outer card borders past their calculated width.
+func TestCardsRendererExpandsTabsInStreamedOutput(t *testing.T) {
+	var output bytes.Buffer
+	turn := NewRenderer(&output, Presentation{Style: configpkg.VisualStyleCards}).BeginShelliaTurn(testConfig(), core.ContextInfo{})
+	step := turn.BeginStep(1, 1, testPlan())
+	step.OutputLabel()
+	step.OutputLine("8192\t/var/www/.aws")
+	step.Close()
+	turn.Close()
+
+	plain := stripANSISequences(output.String())
+	if strings.Contains(plain, "\t") {
+		t.Fatalf("streamed output preserved a tab that can overflow the card: %q", plain)
+	}
+	if !strings.Contains(plain, "8192    /var/www/.aws") {
+		t.Fatalf("streamed output lost its tab-separated fields: %q", plain)
+	}
+}
+
 func TestCardsRendererClosesFinalOnlyAndEarlyTurns(t *testing.T) {
 	t.Run("final without step", func(t *testing.T) {
 		var out bytes.Buffer

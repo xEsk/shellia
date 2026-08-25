@@ -204,7 +204,7 @@ func runTurn(ctx context.Context, deps runtimeDeps, ui bool, request turnRequest
 				blocked.Result = reason
 				return blocked, nil
 			}
-			uipkg.PrintInfoTo(deps.Stdout, ui, fmt.Sprintf("Retrieving %d session result(s)…", len(parsed.ContextRefs)))
+			turnUI.Status(fmt.Sprintf("Retrieving %d session result(s)…", len(parsed.ContextRefs)))
 			kind, reason := workflow.retrieveContext(history, parsed.ContextRefs)
 			if kind != "" {
 				turnUI.Final(reason)
